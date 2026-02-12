@@ -1,0 +1,1187 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Manuel Gouvernemental - Easy Life RP</title>
+    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;500;600;700;900&family=Montserrat:wght@300;400;500;600;700&family=Crimson+Text:ital@0;1&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --primary: #0a1628;
+            --secondary: #1e3a5f;
+            --accent: #2c5282;
+            --gold: #c9a961;
+            --light-blue: #3182ce;
+            --cream: #ffffff;
+            --text-dark: #1a202c;
+            --shadow: rgba(10, 22, 40, 0.3);
+            --page-bg: linear-gradient(135deg, #ffffff 0%, #f7fafc 100%);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Montserrat', sans-serif;
+            background: linear-gradient(135deg, #e6f2ff 0%, #f0f4f8 100%);
+            color: var(--text-dark);
+            overflow: hidden;
+            height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            position: relative;
+        }
+
+        body::before {
+            content: '';
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: radial-gradient(ellipse at center, rgba(49, 130, 206, 0.08) 0%, transparent 70%);
+            pointer-events: none;
+            z-index: 0;
+        }
+
+        .book-container {
+            position: relative;
+            width: 90vw;
+            max-width: 1400px;
+            height: 85vh;
+            perspective: 2000px;
+            z-index: 1;
+        }
+
+        .book {
+            width: 100%;
+            height: 100%;
+            position: relative;
+            transform-style: preserve-3d;
+            transition: transform 0.8s cubic-bezier(0.645, 0.045, 0.355, 1);
+        }
+
+        .page {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            top: 0;
+            left: 0;
+            background: var(--page-bg);
+            box-shadow: 
+                0 20px 60px rgba(10, 22, 40, 0.15),
+                0 0 0 1px rgba(30, 58, 95, 0.1);
+            opacity: 0;
+            visibility: hidden;
+            transition: opacity 0.5s ease, visibility 0.5s ease;
+            overflow: hidden;
+            border-radius: 8px;
+        }
+
+        .page::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: 
+                repeating-linear-gradient(
+                    0deg,
+                    transparent,
+                    transparent 2px,
+                    rgba(30, 58, 95, 0.02) 2px,
+                    rgba(30, 58, 95, 0.02) 4px
+                );
+            pointer-events: none;
+            opacity: 0.3;
+        }
+
+        .page.active {
+            opacity: 1;
+            visibility: visible;
+            z-index: 10;
+        }
+
+        .page-content {
+            padding: 60px;
+            height: 100%;
+            overflow-y: auto;
+            position: relative;
+            z-index: 2;
+        }
+
+        .page-content::-webkit-scrollbar {
+            width: 8px;
+        }
+
+        .page-content::-webkit-scrollbar-track {
+            background: rgba(139, 115, 85, 0.1);
+        }
+
+        .page-content::-webkit-scrollbar-thumb {
+            background: var(--secondary);
+            border-radius: 4px;
+        }
+
+        .cover {
+            background: linear-gradient(135deg, #0a1628 0%, #1e3a5f 50%, #2c5282 100%);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            text-align: center;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .cover::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: 
+                linear-gradient(45deg, transparent 48%, rgba(201, 169, 97, 0.1) 50%, transparent 52%),
+                linear-gradient(-45deg, transparent 48%, rgba(201, 169, 97, 0.1) 50%, transparent 52%);
+            background-size: 30px 30px;
+            opacity: 0.5;
+        }
+
+        .emblem {
+            width: 180px;
+            height: 180px;
+            margin-bottom: 40px;
+            position: relative;
+            z-index: 2;
+        }
+
+        .emblem-circle {
+            width: 100%;
+            height: 100%;
+            border: 4px solid var(--gold);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: radial-gradient(circle, rgba(201, 169, 97, 0.15) 0%, transparent 70%);
+            box-shadow: 
+                0 0 40px rgba(201, 169, 97, 0.5),
+                inset 0 0 40px rgba(201, 169, 97, 0.2);
+            animation: pulse 3s ease-in-out infinite;
+        }
+
+        @keyframes pulse {
+            0%, 100% { 
+                box-shadow: 0 0 40px rgba(201, 169, 97, 0.5), inset 0 0 40px rgba(201, 169, 97, 0.2);
+                transform: scale(1);
+            }
+            50% { 
+                box-shadow: 0 0 60px rgba(201, 169, 97, 0.7), inset 0 0 50px rgba(201, 169, 97, 0.3);
+                transform: scale(1.02);
+            }
+        }
+
+        .emblem-text {
+            font-family: 'Playfair Display', serif;
+            font-size: 28px;
+            font-weight: 900;
+            color: var(--gold);
+            letter-spacing: 4px;
+            text-shadow: 0 2px 15px rgba(201, 169, 97, 0.6);
+        }
+
+        .cover h1 {
+            font-family: 'Playfair Display', serif;
+            font-size: 64px;
+            font-weight: 900;
+            color: #ffffff;
+            margin-bottom: 20px;
+            text-transform: uppercase;
+            letter-spacing: 12px;
+            position: relative;
+            z-index: 2;
+            text-shadow: 
+                0 4px 8px rgba(0, 0, 0, 0.4),
+                0 8px 25px rgba(201, 169, 97, 0.3);
+            animation: fadeInUp 1s ease-out;
+        }
+
+        @keyframes fadeInUp {
+            from {
+                opacity: 0;
+                transform: translateY(30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .cover h2 {
+            font-family: 'Montserrat', sans-serif;
+            font-size: 32px;
+            font-weight: 300;
+            color: var(--gold);
+            margin-bottom: 10px;
+            letter-spacing: 8px;
+            position: relative;
+            z-index: 2;
+            animation: fadeInUp 1s ease-out 0.2s both;
+        }
+
+        .cover .subtitle {
+            font-family: 'Crimson Text', serif;
+            font-size: 18px;
+            font-style: italic;
+            color: rgba(255, 255, 255, 0.85);
+            margin-top: 30px;
+            position: relative;
+            z-index: 2;
+            animation: fadeInUp 1s ease-out 0.4s both;
+        }
+
+        .divider {
+            width: 200px;
+            height: 2px;
+            background: linear-gradient(90deg, transparent, var(--gold), transparent);
+            margin: 30px auto;
+        }
+
+        h1 {
+            font-family: 'Playfair Display', serif;
+            font-size: 48px;
+            font-weight: 700;
+            color: var(--primary);
+            margin-bottom: 30px;
+            text-align: center;
+            position: relative;
+            padding-bottom: 20px;
+        }
+
+        h1::after {
+            content: '';
+            position: absolute;
+            bottom: 0;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 120px;
+            height: 4px;
+            background: linear-gradient(90deg, transparent, var(--gold), transparent);
+            border-radius: 2px;
+        }
+
+        h2 {
+            font-family: 'Playfair Display', serif;
+            font-size: 32px;
+            font-weight: 600;
+            color: var(--secondary);
+            margin: 40px 0 20px;
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+
+        h2::before {
+            content: '';
+            width: 50px;
+            height: 4px;
+            background: linear-gradient(90deg, var(--light-blue), var(--gold));
+            border-radius: 2px;
+        }
+
+        h3 {
+            font-family: 'Montserrat', sans-serif;
+            font-size: 22px;
+            font-weight: 600;
+            color: var(--accent);
+            margin: 25px 0 15px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        h3::before {
+            content: '◆';
+            color: var(--gold);
+            font-size: 14px;
+        }
+
+        h4 {
+            font-family: 'Montserrat', sans-serif;
+            font-size: 18px;
+            font-weight: 600;
+            color: var(--light-blue);
+            margin: 20px 0 10px;
+        }
+
+        p {
+            font-family: 'Montserrat', sans-serif;
+            font-size: 16px;
+            line-height: 1.9;
+            color: rgba(26, 32, 44, 0.9);
+            margin-bottom: 16px;
+            text-align: justify;
+        }
+
+        ul {
+            list-style: none;
+            margin: 20px 0;
+            padding-left: 0;
+        }
+
+        ul li {
+            font-family: 'Montserrat', sans-serif;
+            font-size: 16px;
+            line-height: 1.9;
+            color: rgba(26, 32, 44, 0.9);
+            margin-bottom: 14px;
+            padding-left: 30px;
+            position: relative;
+        }
+
+        ul li::before {
+            content: '▪';
+            position: absolute;
+            left: 10px;
+            color: var(--light-blue);
+            font-size: 18px;
+        }
+
+        .hierarchy {
+            background: linear-gradient(135deg, rgba(49, 130, 206, 0.08) 0%, rgba(44, 82, 130, 0.05) 100%);
+            border-left: 5px solid var(--light-blue);
+            padding: 25px 30px;
+            margin: 25px 0;
+            border-radius: 0 8px 8px 0;
+            box-shadow: 0 4px 12px rgba(10, 22, 40, 0.08);
+        }
+
+        .hierarchy li {
+            font-weight: 500;
+            padding: 10px 0;
+            border-bottom: 1px solid rgba(30, 58, 95, 0.15);
+        }
+
+        .hierarchy li:last-child {
+            border-bottom: none;
+        }
+
+        .quote {
+            font-family: 'Crimson Text', serif;
+            font-size: 19px;
+            font-style: italic;
+            color: var(--accent);
+            padding: 30px 45px;
+            margin: 30px 0;
+            border-left: 4px solid var(--gold);
+            background: linear-gradient(135deg, rgba(201, 169, 97, 0.05) 0%, rgba(49, 130, 206, 0.03) 100%);
+            position: relative;
+            border-radius: 0 8px 8px 0;
+            box-shadow: 0 4px 12px rgba(10, 22, 40, 0.06);
+        }
+
+        .quote::before {
+            content: '"';
+            font-size: 70px;
+            position: absolute;
+            top: -15px;
+            left: 15px;
+            color: rgba(201, 169, 97, 0.25);
+            font-family: 'Playfair Display', serif;
+        }
+
+        .info-box {
+            background: linear-gradient(135deg, rgba(49, 130, 206, 0.08) 0%, rgba(201, 169, 97, 0.05) 100%);
+            border: 2px solid rgba(49, 130, 206, 0.25);
+            padding: 28px;
+            margin: 28px 0;
+            border-radius: 10px;
+            box-shadow: 0 6px 18px rgba(10, 22, 40, 0.1);
+        }
+
+        .info-box h4 {
+            color: var(--primary);
+            margin-top: 0;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .info-box h4::before {
+            content: '★';
+            font-size: 22px;
+            color: var(--gold);
+        }
+
+        .page-number {
+            position: absolute;
+            bottom: 30px;
+            right: 60px;
+            font-family: 'Playfair Display', serif;
+            font-size: 16px;
+            color: var(--secondary);
+            font-weight: 500;
+        }
+
+        .navigation {
+            position: fixed;
+            bottom: 40px;
+            left: 50%;
+            transform: translateX(-50%);
+            display: flex;
+            gap: 20px;
+            z-index: 1000;
+        }
+
+        .nav-btn {
+            background: linear-gradient(135deg, var(--primary) 0%, var(--secondary) 100%);
+            border: 2px solid var(--gold);
+            color: #ffffff;
+            padding: 16px 40px;
+            font-family: 'Montserrat', sans-serif;
+            font-size: 14px;
+            font-weight: 600;
+            letter-spacing: 2px;
+            cursor: pointer;
+            border-radius: 30px;
+            transition: all 0.3s ease;
+            text-transform: uppercase;
+            box-shadow: 0 6px 24px rgba(10, 22, 40, 0.3);
+        }
+
+        .nav-btn:hover:not(:disabled) {
+            background: linear-gradient(135deg, var(--light-blue) 0%, var(--accent) 100%);
+            color: #ffffff;
+            transform: translateY(-3px);
+            box-shadow: 0 10px 30px rgba(49, 130, 206, 0.5);
+            border-color: var(--gold);
+        }
+
+        .nav-btn:disabled {
+            opacity: 0.3;
+            cursor: not-allowed;
+        }
+
+        .page-indicator {
+            position: fixed;
+            top: 40px;
+            right: 40px;
+            background: linear-gradient(135deg, var(--primary) 0%, var(--secondary) 100%);
+            color: var(--gold);
+            padding: 14px 28px;
+            border-radius: 30px;
+            font-family: 'Montserrat', sans-serif;
+            font-size: 14px;
+            font-weight: 600;
+            letter-spacing: 2px;
+            border: 2px solid var(--gold);
+            box-shadow: 0 6px 24px rgba(10, 22, 40, 0.3);
+            z-index: 1000;
+        }
+
+        .icon {
+            display: inline-block;
+            margin-right: 8px;
+        }
+
+        @media (max-width: 1200px) {
+            .book-container {
+                width: 95vw;
+                height: 90vh;
+            }
+
+            .page-content {
+                padding: 40px;
+            }
+
+            h1 {
+                font-size: 36px;
+            }
+
+            h2 {
+                font-size: 28px;
+            }
+        }
+
+        @media (max-width: 768px) {
+            .page {
+                width: 100%;
+            }
+
+            .page-right {
+                display: none;
+            }
+
+            .page-content {
+                padding: 30px;
+            }
+
+            .cover h1 {
+                font-size: 38px;
+            }
+
+            .navigation {
+                bottom: 20px;
+            }
+
+            .page-indicator {
+                top: 20px;
+                right: 20px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="page-indicator">
+        <span id="current-page">1</span> / <span id="total-pages">12</span>
+    </div>
+
+    <div class="book-container">
+        <div class="book" id="book">
+            <!-- Page 1 - Couverture -->
+            <div class="page" data-page="1">
+                <div class="page-content cover">
+                    <div class="emblem">
+                        <div class="emblem-circle">
+                            <div class="emblem-text">GOUV</div>
+                        </div>
+                    </div>
+                    <h1>Easy Life</h1>
+                    <h2>Los Santos</h2>
+                    <div class="divider"></div>
+                    <p class="subtitle">Manuel Gouvernemental Officiel</p>
+                    <p class="subtitle">État de San Andreas • Édition 2025</p>
+                </div>
+                <div class="page-number">1</div>
+            </div>
+
+            <!-- Page 2 - Introduction -->
+            <div class="page" data-page="2">
+                <div class="page-content">
+                    <h1>📜 Préambule</h1>
+                    
+                    <div class="quote">
+                        La grandeur d'une ville ne se mesure pas à sa richesse, mais à la force de ses institutions et au courage de ceux qui la servent.
+                    </div>
+
+                    <p>Le présent manuel constitue le document officiel de référence pour l'ensemble des institutions gouvernementales de la ville de <strong>Los Santos</strong>, métropole phare de l'État de <strong>San Andreas</strong>.</p>
+
+                    <p>Ce document s'adresse aux membres des forces de l'ordre, aux services d'urgence, aux représentants politiques et à tout citoyen désireux de comprendre le fonctionnement de notre démocratie moderne.</p>
+
+                    <h2>🎯 Objectifs du Manuel</h2>
+
+                    <ul>
+                        <li>Définir la structure institutionnelle de Los Santos</li>
+                        <li>Clarifier les rôles et responsabilités de chaque agence</li>
+                        <li>Établir les protocoles de coopération inter-agences</li>
+                        <li>Préserver l'intégrité et la transparence du système</li>
+                    </ul>
+
+                    <div class="info-box">
+                        <h4>Note Importante</h4>
+                        <p>Ce manuel est un document évolutif, mis à jour régulièrement pour refléter les changements structurels et opérationnels de nos institutions.</p>
+                    </div>
+                </div>
+                <div class="page-number">2</div>
+            </div>
+
+            <!-- Page 3 - Contexte de Los Santos -->
+            <div class="page" data-page="3">
+                <div class="page-content">
+                    <h1>🌆 Contexte Général</h1>
+
+                    <h2>La Ville de Los Santos</h2>
+
+                    <p>Los Santos est une métropole moderne de l'État de San Andreas, reconnue pour son dynamisme économique, sa diversité culturelle et son influence régionale. Située sur la côte du Pacifique, elle représente un carrefour stratégique entre l'innovation technologique, le divertissement mondial et le commerce international.</p>
+
+                    <h3>Données Démographiques</h3>
+                    <ul>
+                        <li>Population estimée : <strong>4,2 millions d'habitants</strong></li>
+                        <li>Superficie : <strong>1 290 km²</strong></li>
+                        <li>Densité : <strong>3 250 habitants/km²</strong></li>
+                        <li>Quartiers administratifs : <strong>12 districts</strong></li>
+                    </ul>
+
+                    <h3>Économie</h3>
+                    <p>L'économie de Los Santos repose sur plusieurs piliers fondamentaux :</p>
+                    <ul>
+                        <li><strong>Industrie du divertissement</strong> - Vinewood et ses studios</li>
+                        <li><strong>Finance et immobilier</strong> - Centre-ville et Rockford Hills</li>
+                        <li><strong>Technologie</strong> - Secteur émergent de la tech</li>
+                        <li><strong>Tourisme</strong> - Plages, culture, vie nocturne</li>
+                        <li><strong>Commerce international</strong> - Port de Los Santos</li>
+                    </ul>
+
+                    <h2>⚠️ Défis Actuels</h2>
+
+                    <p>Malgré sa prospérité apparente, Los Santos fait face à des défis majeurs :</p>
+
+                    <div class="info-box">
+                        <h4>Tensions Sécuritaires</h4>
+                        <p>La ville connaît une recrudescence du crime organisé avec l'émergence de nouveaux cartels et l'intensification des rivalités entre gangs territoriaux. Les zones périphériques sont particulièrement touchées.</p>
+                    </div>
+
+                    <ul>
+                        <li>Montée du crime organisé et des trafics</li>
+                        <li>Corruption latente au sein de certaines institutions</li>
+                        <li>Tensions socio-économiques dans les quartiers défavorisés</li>
+                        <li>Pression croissante sur les services publics</li>
+                    </ul>
+                </div>
+                <div class="page-number">3</div>
+            </div>
+
+            <!-- Page 4 - Gouvernement -->
+            <div class="page" data-page="4">
+                <div class="page-content">
+                    <h1>🏛️ Gouvernement de San Andreas</h1>
+
+                    <h2>👑 Gouverneur de l'État</h2>
+
+                    <p>Le <strong>Gouverneur de San Andreas</strong> est l'autorité suprême civile de l'État. Élu démocratiquement pour un mandat de quatre ans, il incarne la volonté du peuple et veille à l'application des lois au niveau étatique.</p>
+
+                    <h3>Prérogatives du Gouverneur</h3>
+
+                    <div class="info-box">
+                        <h4>Pouvoirs Exécutifs</h4>
+                        <ul>
+                            <li>Supervision des budgets publics de l'État</li>
+                            <li>Nomination des chefs d'agences gouvernementales</li>
+                            <li>Promulgation et veto des lois locales</li>
+                            <li>Déclaration des états d'urgence</li>
+                            <li>Coordination avec les autorités fédérales</li>
+                        </ul>
+                    </div>
+
+                    <p>Le Gouverneur délègue la gestion quotidienne de Los Santos au Maire, tout en conservant un droit de regard sur les décisions stratégiques affectant la sécurité et le développement de la ville.</p>
+
+                    <h2>🏙️ Maire de Los Santos</h2>
+
+                    <p>Le <strong>Maire de Los Santos</strong> est le premier magistrat de la ville, responsable de son administration et de son développement. Il est l'interlocuteur direct des citoyens et le garant de la bonne gouvernance locale.</p>
+
+                    <h3>Responsabilités Municipales</h3>
+
+                    <ul>
+                        <li><strong>Politique locale</strong> - Élaboration et mise en œuvre du programme municipal</li>
+                        <li><strong>Développement économique</strong> - Attraction des investissements, création d'emplois</li>
+                        <li><strong>Services publics</strong> - Gestion des infrastructures, transports, éducation</li>
+                        <li><strong>Sécurité</strong> - Collaboration étroite avec les forces de l'ordre</li>
+                        <li><strong>Urbanisme</strong> - Planification et aménagement du territoire</li>
+                    </ul>
+
+                    <div class="quote">
+                        Le Maire travaille en collaboration directe avec les chefs d'agence pour garantir une coordination optimale des services publics et maintenir la cohésion sociale.
+                    </div>
+                </div>
+                <div class="page-number">4</div>
+            </div>
+
+            <!-- Page 5 - LSPD -->
+            <div class="page" data-page="5">
+                <div class="page-content">
+                    <h1>🚔 LSPD</h1>
+                    <h2>Los Santos Police Department</h2>
+
+                    <p>Le <strong>Los Santos Police Department</strong> est la principale force de maintien de l'ordre en zone urbaine. Fondé en 1853, le LSPD compte aujourd'hui plus de 9 000 officiers répartis sur l'ensemble du territoire municipal.</p>
+
+                    <h3>🎯 Missions Principales</h3>
+
+                    <ul>
+                        <li><strong>Maintien de l'ordre public</strong> - Patrouilles préventives et dissuasives</li>
+                        <li><strong>Enquêtes criminelles</strong> - Investigation des crimes et délits</li>
+                        <li><strong>Lutte anti-gang</strong> - Démantèlement des organisations criminelles</li>
+                        <li><strong>Sécurité routière</strong> - Contrôles et prévention des accidents</li>
+                        <li><strong>Intervention d'urgence</strong> - Réponse rapide aux situations critiques</li>
+                    </ul>
+
+                    <h2>👤 Commandement Actuel</h2>
+
+                    <div class="info-box">
+                        <h4>Commandant HIJO</h4>
+                        <p>Le Commandant HIJO dirige actuellement le LSPD avec une main de fer. Officier de carrière reconnu pour son intégrité et sa vision stratégique, il a pris ses fonctions lors d'une période tumultueuse marquée par des scandales de corruption interne.</p>
+                    </div>
+
+                    <h3>🧩 Profil du Commandant</h3>
+
+                    <p><strong>Parcours :</strong> Diplômé de l'Académie de Police de San Andreas avec les honneurs, le Commandant HIJO a gravi tous les échelons du LSPD. Ses 22 années de service incluent des affectations dans les unités les plus sensibles : Gang Unit, Narcotics Division, et Internal Affairs.</p>
+
+                    <p><strong>Philosophie :</strong> "L'intégrité n'est pas négociable. Chaque officier du LSPD est le gardien de la confiance publique."</p>
+
+                    <h3>🎖️ Priorités Stratégiques</h3>
+
+                    <ul>
+                        <li><strong>Tolérance zéro</strong> - Politique stricte contre les gangs et le crime organisé</li>
+                        <li><strong>Recrutement sélectif</strong> - Standards élevés, tests psychologiques rigoureux</li>
+                        <li><strong>Unités spécialisées</strong> - Création de divisions d'élite (SWAT, K-9, Aviation)</li>
+                        <li><strong>Coopération inter-agences</strong> - Renforcement des liens avec BCSO et Rangers</li>
+                        <li><strong>Technologie</strong> - Modernisation des équipements et systèmes de communication</li>
+                    </ul>
+                </div>
+                <div class="page-number">5</div>
+            </div>
+
+            <!-- Page 6 - Hiérarchie LSPD -->
+            <div class="page" data-page="6">
+                <div class="page-content">
+                    <h1>🏅 Hiérarchie LSPD</h1>
+
+                    <p>L'organisation du Los Santos Police Department suit une structure hiérarchique militaire, garantissant discipline et efficacité opérationnelle.</p>
+
+                    <div class="hierarchy">
+                        <h3>Chaîne de Commandement</h3>
+                        <ul>
+                            <li><strong>1. Commandant</strong> - Autorité suprême du département</li>
+                            <li><strong>2. Assistant Commandant</strong> - Adjoint et suppléant du Commandant</li>
+                            <li><strong>3. Capitaine</strong> - Chef de division ou de district</li>
+                            <li><strong>4. Lieutenant</strong> - Supervision d'équipe, coordination tactique</li>
+                            <li><strong>5. Sergent</strong> - Encadrement de patrouille, formation des officiers</li>
+                            <li><strong>6. Officier Senior</strong> - Officier expérimenté, mentorat</li>
+                            <li><strong>7. Officier</strong> - Policier opérationnel standard</li>
+                            <li><strong>8. Recrue</strong> - En formation à l'académie</li>
+                        </ul>
+                    </div>
+
+                    <h2>🎖️ Divisions Spécialisées</h2>
+
+                    <h3>SWAT - Special Weapons And Tactics</h3>
+                    <p>Unité d'élite intervenant dans les situations à haut risque : prises d'otages, terrorisme, barricades armées. Formation intensive en techniques de combat rapproché et négociation.</p>
+
+                    <h3>Gang Unit - Brigade Anti-Gang</h3>
+                    <p>Division spécialisée dans le démantèlement des organisations criminelles. Surveillance, infiltration et coordination avec les services de renseignement.</p>
+
+                    <h3>Narcotics Division</h3>
+                    <p>Lutte contre le trafic de stupéfiants. Opérations d'infiltration, saisies, démantèlement de réseaux de distribution.</p>
+
+                    <h3>K-9 Unit</h3>
+                    <p>Équipes cynophiles pour la détection de drogues, explosifs, et recherche de suspects.</p>
+
+                    <h3>Traffic Division</h3>
+                    <p>Sécurité routière, contrôles de vitesse, poursuites automobiles, prévention des accidents.</p>
+
+                    <h3>Detective Bureau - CID</h3>
+                    <p>Enquêtes criminelles approfondies : homicides, vols aggravés, crimes économiques, cybercriminalité.</p>
+                </div>
+                <div class="page-number">6</div>
+            </div>
+
+            <!-- Page 7 - BCSO -->
+            <div class="page" data-page="7">
+                <div class="page-content">
+                    <h1>⭐ BCSO</h1>
+                    <h2>Blaine County Sheriff's Office</h2>
+
+                    <p>Le <strong>Blaine County Sheriff's Office</strong> est l'autorité de maintien de l'ordre responsable des zones rurales et périphériques de San Andreas, notamment <strong>Sandy Shores</strong>, <strong>Paleto Bay</strong> et <strong>Grapeseed</strong>.</p>
+
+                    <h3>🎯 Juridiction et Missions</h3>
+
+                    <p>Contrairement au LSPD qui opère en milieu urbain dense, le BCSO couvre de vastes territoires peu peuplés, nécessitant des compétences spécifiques et une approche différente du maintien de l'ordre.</p>
+
+                    <ul>
+                        <li><strong>Patrouilles rurales</strong> - Surveillance des routes désertiques et zones isolées</li>
+                        <li><strong>Trafic inter-county</strong> - Contrôle des flux de marchandises illégales</li>
+                        <li><strong>Laboratoires clandestins</strong> - Démantèlement de labs de méthamphétamine</li>
+                        <li><strong>Chasses à l'homme</strong> - Traque de fugitifs en terrain difficile</li>
+                        <li><strong>Protection communautaire</strong> - Proximité avec les petites communautés rurales</li>
+                    </ul>
+
+                    <div class="hierarchy">
+                        <h3>Hiérarchie BCSO</h3>
+                        <ul>
+                            <li><strong>1. Sheriff</strong> - Élu par le comté, autorité suprême</li>
+                            <li><strong>2. Undersheriff</strong> - Adjoint du Sheriff</li>
+                            <li><strong>3. Capitaine</strong> - Chef de station ou de division</li>
+                            <li><strong>4. Lieutenant</strong> - Coordination opérationnelle</li>
+                            <li><strong>5. Sergent</strong> - Supervision d'équipe</li>
+                            <li><strong>6. Deputy Senior</strong> - Deputy expérimenté</li>
+                            <li><strong>7. Deputy</strong> - Agent opérationnel</li>
+                            <li><strong>8. Cadet</strong> - En formation</li>
+                        </ul>
+                    </div>
+
+                    <h2>🤝 Relations avec le LSPD</h2>
+
+                    <div class="info-box">
+                        <h4>Coopération Complexe</h4>
+                        <p>Les relations entre LSPD et BCSO sont marquées par une coopération nécessaire mais parfois tendue, liée aux différences de culture organisationnelle et aux rivalités de juridiction.</p>
+                    </div>
+
+                    <h3>Points de Collaboration</h3>
+                    <ul>
+                        <li>Affaires majeures impliquant plusieurs juridictions</li>
+                        <li>Partage de renseignements sur les cartels</li>
+                        <li>Poursuites automobiles traversant les frontières</li>
+                        <li>Opérations conjointes anti-drogue</li>
+                    </ul>
+
+                    <h3>Tensions Existantes</h3>
+                    <ul>
+                        <li>Conflits de juridiction aux limites territoriales</li>
+                        <li>Différences de protocoles et de méthodes</li>
+                        <li>Concurrence pour les ressources budgétaires</li>
+                    </ul>
+                </div>
+                <div class="page-number">7</div>
+            </div>
+
+            <!-- Page 8 - Rangers -->
+            <div class="page" data-page="8">
+                <div class="page-content">
+                    <h1>🌲 San Andreas Rangers</h1>
+
+                    <p>Les <strong>San Andreas Rangers</strong> constituent une force spécialisée unique en son genre, dédiée à la protection des zones naturelles et à l'intervention en terrain hostile.</p>
+
+                    <h2>🎯 Missions Spécifiques</h2>
+
+                    <ul>
+                        <li><strong>Surveillance des parcs</strong> - Protection de Mount Chiliad, Raton Canyon, Tongva Hills</li>
+                        <li><strong>Conservation environnementale</strong> - Lutte contre le braconnage et la déforestation illégale</li>
+                        <li><strong>Interventions en terrain difficile</strong> - Sauvetage en montagne, forêt dense</li>
+                        <li><strong>Traque de fugitifs</strong> - Localisation de suspects cachés en zones sauvages</li>
+                        <li><strong>Opérations spéciales</strong> - Support tactique en environnement naturel</li>
+                    </ul>
+
+                    <h2>🎖️ Formation d'Élite</h2>
+
+                    <p>Les Rangers suivent une formation intensive unique qui les distingue des autres forces de l'ordre :</p>
+
+                    <div class="info-box">
+                        <h4>Compétences Spécialisées</h4>
+                        <ul>
+                            <li><strong>Survie en milieu hostile</strong> - Autonomie de 72h minimum en nature</li>
+                            <li><strong>Tir de précision longue distance</strong> - Sniper en terrain montagneux</li>
+                            <li><strong>Pistage avancé</strong> - Lecture de traces, anticipation de trajectoires</li>
+                            <li><strong>Navigation naturelle</strong> - Orientation sans GPS, lecture du terrain</li>
+                            <li><strong>Premiers secours avancés</strong> - Médecine d'urgence en zone isolée</li>
+                        </ul>
+                    </div>
+
+                    <h2>🤝 Collaboration Inter-Agences</h2>
+
+                    <p>Les Rangers interviennent régulièrement en soutien du <strong>BCSO</strong> pour des opérations en zone rurale. Leur expertise en terrain difficile en fait des alliés précieux pour :</p>
+
+                    <ul>
+                        <li>Localisation de laboratoires clandestins en forêt</li>
+                        <li>Traques de criminels en fuite vers les montagnes</li>
+                        <li>Opérations de surveillance à longue distance</li>
+                        <li>Extraction de suspects en zone non accessible par véhicule</li>
+                    </ul>
+
+                    <div class="quote">
+                        "Dans les montagnes de San Andreas, nous sommes les yeux et les oreilles de la justice. Aucun fugitif ne trouve refuge éternel dans notre territoire."
+                        <br>— Devise des San Andreas Rangers
+                    </div>
+                </div>
+                <div class="page-number">8</div>
+            </div>
+
+            <!-- Page 9 - EMS -->
+            <div class="page" data-page="9">
+                <div class="page-content">
+                    <h1>🚑 EMS</h1>
+                    <h2>Emergency Medical Services</h2>
+
+                    <p>Les <strong>Emergency Medical Services</strong> constituent le pilier du système de santé d'urgence de Los Santos. Service vital opérant 24h/24, l'EMS sauve quotidiennement des dizaines de vies à travers la ville.</p>
+
+                    <h2>🎯 Missions Principales</h2>
+
+                    <ul>
+                        <li><strong>Intervention d'urgence</strong> - Réponse aux appels 911 médicaux</li>
+                        <li><strong>Réanimation sur site</strong> - Stabilisation des victimes avant transport</li>
+                        <li><strong>Transport hospitalier</strong> - Acheminement sécurisé vers les établissements de soins</li>
+                        <li><strong>Gestion de crises sanitaires</strong> - Épidémies, catastrophes naturelles</li>
+                        <li><strong>Médecine préventive</strong> - Campagnes de sensibilisation publique</li>
+                    </ul>
+
+                    <div class="hierarchy">
+                        <h3>Hiérarchie EMS</h3>
+                        <ul>
+                            <li><strong>1. Directeur Médical</strong> - Direction générale des services</li>
+                            <li><strong>2. Chef de Service</strong> - Coordination opérationnelle</li>
+                            <li><strong>3. Médecin Senior</strong> - Expertise médicale avancée</li>
+                            <li><strong>4. Médecin</strong> - Interventions médicales complexes</li>
+                            <li><strong>5. Infirmier</strong> - Soins infirmiers d'urgence</li>
+                            <li><strong>6. Ambulancier</strong> - Transport et premiers secours</li>
+                            <li><strong>7. Interne</strong> - En formation pratique</li>
+                        </ul>
+                    </div>
+
+                    <h2>⚖️ Neutralité et Tensions</h2>
+
+                    <p>L'EMS maintient officiellement une <strong>neutralité absolue</strong> : tout individu blessé a droit aux soins, quelle que soit son affiliation ou son passé criminel.</p>
+
+                    <div class="info-box">
+                        <h4>Serment d'Hippocrate</h4>
+                        <p>"Je soignerai tous ceux qui en ont besoin, sans distinction de race, de religion, de statut social ou d'affiliation. Mon devoir est envers la vie humaine, point final."</p>
+                    </div>
+
+                    <h3>⚠️ Défis Actuels</h3>
+
+                    <p>Malgré cette neutralité proclamée, l'EMS fait face à des pressions croissantes :</p>
+
+                    <ul>
+                        <li><strong>Zones à risque</strong> - Interventions en territoires gang de plus en plus dangereuses</li>
+                        <li><strong>Soupçons de complicité</strong> - Accusations de soigner des criminels sans signalement</li>
+                        <li><strong>Pression policière</strong> - Demandes d'informations sur les patients traités</li>
+                        <li><strong>Burnout du personnel</strong> - Stress post-traumatique en augmentation</li>
+                    </ul>
+
+                    <div class="quote">
+                        Les équipes EMS sont souvent les premières témoins de la violence urbaine. Leur courage et leur dévouement méritent le respect de tous.
+                    </div>
+                </div>
+                <div class="page-number">9</div>
+            </div>
+
+            <!-- Page 10 - Justice -->
+            <div class="page" data-page="10">
+                <div class="page-content">
+                    <h1>⚖️ Système Judiciaire</h1>
+
+                    <p>Le système judiciaire de San Andreas garantit l'application équitable de la loi et protège les droits fondamentaux de chaque citoyen.</p>
+
+                    <h2>👨‍⚖️ Procureur de l'État</h2>
+
+                    <p>Le <strong>Procureur de l'État de San Andreas</strong> représente l'accusation dans les affaires criminelles. Son bureau travaille en étroite collaboration avec les forces de l'ordre pour bâtir des dossiers solides et obtenir des condamnations.</p>
+
+                    <h3>Responsabilités</h3>
+                    <ul>
+                        <li><strong>Poursuites judiciaires</strong> - Mise en accusation des suspects</li>
+                        <li><strong>Délivrance de mandats</strong> - Collaboration avec les juges</li>
+                        <li><strong>Négociation de plaidoyers</strong> - Gestion de la charge judiciaire</li>
+                        <li><strong>Représentation de l'État</strong> - Défense de l'intérêt public</li>
+                    </ul>
+
+                    <h2>👨‍⚖️ Juges</h2>
+
+                    <p>Les juges de San Andreas sont nommés ou élus selon le niveau de juridiction. Ils garantissent l'impartialité des procès et veillent au respect des droits de la défense.</p>
+
+                    <h3>Niveaux de Juridiction</h3>
+                    <ul>
+                        <li><strong>Cour Municipale</strong> - Infractions mineures, contraventions</li>
+                        <li><strong>Cour Supérieure</strong> - Crimes graves, procès avec jury</li>
+                        <li><strong>Cour d'Appel</strong> - Révision des verdicts contestés</li>
+                    </ul>
+
+                    <h2>👨‍💼 Avocats</h2>
+
+                    <h3>Avocats Publics (Public Defenders)</h3>
+                    <p>Représentent gratuitement les accusés qui ne peuvent se payer un avocat privé. Service essentiel garantissant l'accès à la défense pour tous.</p>
+
+                    <h3>Avocats Privés</h3>
+                    <p>Cabinets juridiques privés offrant représentation et conseil. De la petite étude locale aux grands cabinets corporate, l'offre est variée.</p>
+
+                    <div class="info-box">
+                        <h4>Collaboration avec les Forces de l'Ordre</h4>
+                        <p>Le système judiciaire fonctionne en symbiose avec LSPD, BCSO et Rangers pour :</p>
+                        <ul>
+                            <li>Délivrance de mandats d'arrêt et de perquisition</li>
+                            <li>Inculpations formelles post-arrestation</li>
+                            <li>Tenue de procès équitables</li>
+                            <li>Application des peines prononcées</li>
+                        </ul>
+                    </div>
+
+                    <h2>🔒 Système Pénitentiaire</h2>
+
+                    <p><strong>Bolingbroke Penitentiary</strong> est la principale prison de haute sécurité de San Andreas, accueillant les criminels les plus dangereux de l'État.</p>
+                </div>
+                <div class="page-number">10</div>
+            </div>
+
+            <!-- Page 11 - Situation Actuelle -->
+            <div class="page" data-page="11">
+                <div class="page-content">
+                    <h1>🌆 Situation Actuelle</h1>
+
+                    <p>Los Santos traverse une période d'instabilité majeure qui met à l'épreuve la résilience de ses institutions.</p>
+
+                    <h2>📈 Criminalité en Hausse</h2>
+
+                    <div class="info-box">
+                        <h4>Statistiques Alarmantes</h4>
+                        <ul>
+                            <li>Homicides : <strong>+34%</strong> sur l'année écoulée</li>
+                            <li>Braquages : <strong>+58%</strong> dont 12 attaques de banques</li>
+                            <li>Trafic de drogue : <strong>+45%</strong> des saisies</li>
+                            <li>Crimes violents : <strong>+29%</strong> en zone urbaine</li>
+                        </ul>
+                    </div>
+
+                    <h3>🔥 Explosion des Trafics</h3>
+
+                    <p>Les zones périphériques, autrefois relativement calmes, sont devenues des plaques tournantes du trafic de stupéfiants. De nouveaux cartels s'implantent, défiant ouvertement l'autorité du BCSO et des Rangers.</p>
+
+                    <h3>💰 Braquages Organisés</h3>
+
+                    <p>Les braquages deviennent de plus en plus sophistiqués, témoignant d'une professionnalisation inquiétante du crime. Les gangs locaux semblent bénéficier de formations tactiques et d'armements militaires.</p>
+
+                    <h2>🤝 Nouvelles Alliances Criminelles</h2>
+
+                    <p>L'apparition d'alliances inédites entre gangs traditionnellement rivaux bouleverse l'équilibre du pouvoir criminel. Ces coalitions rendent les opérations de démantèlement beaucoup plus complexes.</p>
+
+                    <h2>⚡ Pression sur le Commandant HIJO</h2>
+
+                    <div class="quote">
+                        Le gouvernement exige des résultats immédiats. Le Commandant HIJO fait face à une pression politique sans précédent, avec des rumeurs de remaniement en cas d'échec à contenir la vague criminelle.
+                    </div>
+
+                    <h3>Mesures d'Urgence Envisagées</h3>
+                    <ul>
+                        <li>Augmentation des effectifs de patrouille</li>
+                        <li>Création d'une Task Force inter-agences</li>
+                        <li>Renforcement de la législation anti-gang</li>
+                        <li>Investissements massifs en technologie de surveillance</li>
+                    </ul>
+
+                    <h2>🚨 État de Tension</h2>
+
+                    <p>Les forces de l'ordre opèrent sous une tension extrême. Les heures supplémentaires s'accumulent, le moral des troupes fluctue, et les risques d'incidents augmentent.</p>
+                </div>
+                <div class="page-number">11</div>
+            </div>
+
+            <!-- Page 12 - Tensions & Enjeux RP -->
+            <div class="page" data-page="12">
+                <div class="page-content">
+                    <h1>🔥 Tensions & Enjeux RP</h1>
+
+                    <p>La ville de Los Santos est un terrain fertile pour des intrigues complexes et des conflits d'intérêts entre différentes factions.</p>
+
+                    <h2>⚔️ Rivalités Inter-Agences</h2>
+
+                    <h3>LSPD vs BCSO</h3>
+                    <p>Les tensions entre police urbaine et Sheriff rural ne sont un secret pour personne. Certaines opérations dégénèrent en conflits de juridiction, chaque agence cherchant à s'attribuer le mérite des arrestations majeures.</p>
+
+                    <div class="info-box">
+                        <h4>Exemple Concret</h4>
+                        <p>Lors d'une récente poursuite automobile commencée à Los Santos et terminée à Sandy Shores, LSPD et BCSO se sont disputés la garde du suspect pendant 2 heures, chacun refusant de céder la juridiction.</p>
+                    </div>
+
+                    <h2>🏥 EMS : Neutralité Compromise</h2>
+
+                    <p>Les services médicaux d'urgence marchent sur un fil. Pris entre leur serment médical et la pression des forces de l'ordre, certains médecins font face à des dilemmes éthiques quotidiens.</p>
+
+                    <h3>Scénarios Possibles</h3>
+                    <ul>
+                        <li>Un médecin soigne un gang member recherché - le signale-t-il ?</li>
+                        <li>Le LSPD exige des informations médicales - jusqu'où va le secret professionnel ?</li>
+                        <li>Des ambulanciers menacés par des criminels pour obtenir leur silence</li>
+                    </ul>
+
+                    <h2>🌲 Rangers : Les Ombres de la Montagne</h2>
+
+                    <p>Les Rangers sont de plus en plus sollicités pour traquer les laboratoires clandestins de méthamphétamine cachés dans les forêts de San Andreas. Leur connaissance du terrain en fait des atouts majeurs.</p>
+
+                    <h2>🏛️ Corruption Politique</h2>
+
+                    <div class="quote">
+                        Des rumeurs persistantes circulent sur des liens entre certains politiciens et le crime organisé. Argent sale, pots-de-vin, faveurs... Jusqu'où va la corruption ?
+                    </div>
+
+                    <h3>Pistes d'Investigation</h3>
+                    <ul>
+                        <li>Contrats publics attribués à des entreprises liées à des cartels</li>
+                        <li>Fonds de campagne d'origine douteuse</li>
+                        <li>Fuites d'informations sur les opérations policières</li>
+                        <li>Protection politique de criminels influents</li>
+                    </ul>
+
+                    <h2>🎭 Opportunités Roleplay</h2>
+
+                    <p>Ce contexte riche offre d'innombrables possibilités de roleplay immersif :</p>
+
+                    <ul>
+                        <li><strong>Enquêtes complexes</strong> - Démêler des complots criminels</li>
+                        <li><strong>Conflits moraux</strong> - Choisir entre devoir et éthique</li>
+                        <li><strong>Alliances tactiques</strong> - Former des coalitions temporaires</li>
+                        <li><strong>Trahisons</strong> - Agents doubles, corruption interne</li>
+                        <li><strong>Montée en puissance</strong> - Gravir les échelons du crime ou de la justice</li>
+                    </ul>
+
+                    <div class="divider"></div>
+
+                    <p style="text-align: center; font-style: italic; color: var(--secondary); margin-top: 40px;">
+                        Bienvenue à Los Santos.<br>
+                        Votre histoire commence maintenant.
+                    </p>
+                </div>
+                <div class="page-number">12</div>
+            </div>
+        </div>
+    </div>
+
+    <div class="navigation">
+        <button class="nav-btn" id="prev-btn" disabled>◄ Précédent</button>
+        <button class="nav-btn" id="next-btn">Suivant ►</button>
+    </div>
+
+    <script>
+        let currentPage = 1;
+        const totalPages = 12;
+        const pages = document.querySelectorAll('.page');
+        const prevBtn = document.getElementById('prev-btn');
+        const nextBtn = document.getElementById('next-btn');
+        const currentPageSpan = document.getElementById('current-page');
+        const totalPagesSpan = document.getElementById('total-pages');
+
+        totalPagesSpan.textContent = totalPages;
+
+        function updatePage() {
+            // Remove active class from all pages
+            pages.forEach(page => {
+                page.classList.remove('active');
+            });
+
+            // Add active class to current page
+            const currentPageElement = document.querySelector(`[data-page="${currentPage}"]`);
+            if (currentPageElement) {
+                currentPageElement.classList.add('active');
+                
+                // Scroll to top of page content
+                const content = currentPageElement.querySelector('.page-content');
+                if (content) {
+                    content.scrollTop = 0;
+                }
+            }
+
+            currentPageSpan.textContent = currentPage;
+            prevBtn.disabled = currentPage === 1;
+            nextBtn.disabled = currentPage === totalPages;
+        }
+
+        nextBtn.addEventListener('click', () => {
+            if (currentPage < totalPages) {
+                currentPage++;
+                updatePage();
+            }
+        });
+
+        prevBtn.addEventListener('click', () => {
+            if (currentPage > 1) {
+                currentPage--;
+                updatePage();
+            }
+        });
+
+        // Keyboard navigation
+        document.addEventListener('keydown', (e) => {
+            if (e.key === 'ArrowRight' && currentPage < totalPages) {
+                currentPage++;
+                updatePage();
+            } else if (e.key === 'ArrowLeft' && currentPage > 1) {
+                currentPage--;
+                updatePage();
+            }
+        });
+
+        // Initialize - show first page
+        updatePage();
+    </script>
+</body>
+</html>
